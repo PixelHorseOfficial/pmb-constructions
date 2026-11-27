@@ -185,27 +185,142 @@
   margin-top: 3px;
 }
 
+/* ============================================================
+   MOBILE / TABLET (<= 900px): single centred column
+   ============================================================ */
 @media (max-width: 900px) {
   .about-work-section {
+    --nav-offset: 110px; /* smaller mobile navbar */
     flex-direction: column;
-    padding: 80px 24px;
-    gap: 48px;
+    align-items: center;
+    padding: 64px 20px 72px;
+    gap: 40px;
     width: 100%;
+    box-sizing: border-box;
+    overflow-x: clip; /* never allow sideways scroll */
   }
 
+  /* Text block: everything centred */
   .about-left {
     position: relative;
+    top: auto;
     height: auto;
     width: 100%;
+    max-width: 560px;
+    align-items: center;
+    justify-content: flex-start;
+    text-align: center;
+    gap: 20px;
+    padding: 0 0 36px; /* removes the desktop padding-right that pushed text off-centre */
     border-bottom: 1px solid var(--line);
-    padding-bottom: 40px;
+  }
+
+  .about-eyebrow {
+    justify-content: center;
+  }
+
+  /* mirror the little line so the eyebrow is balanced */
+  .about-eyebrow::after {
+    content: "";
+    width: 28px;
+    height: 1px;
+    background: var(--accent-warm);
   }
 
   .about-heading {
     max-width: none;
+    font-size: 32px;
+    margin: 0 auto;
+  }
+
+  .about-stat-box {
+    justify-content: center;
+    align-items: center;
+    margin: 0 auto;
+  }
+
+  .about-stat-label {
+    max-width: none;
+    text-align: left;
+  }
+
+  .about-text {
+    max-width: 100%;
+    margin: 0 auto;
+    font-size: 15px;
+    line-height: 1.8;
+    text-align: center;
+  }
+
+  .about-btn {
+    align-self: center;
+    margin-top: 4px;
+  }
+
+  /* Image stack: full width, centred, proper aspect ratio */
+  .about-right {
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
   }
 
   .work-card {
-    height: 70vh;
+    width: 88%;
+    height: auto;
+    aspect-ratio: 4 / 3; /* landscape card: much shorter than before */
+    max-height: 42vh;
+    margin: 0 auto;
+    box-shadow: 0 24px 60px rgba(20, 24, 28, 0.22);
+  }
+
+  .work-card-view {
+    left: 20px;
+    bottom: 22px;
+    font-size: 11px;
+  }
+
+  .work-card-credit {
+    right: 20px;
+    bottom: 20px;
+    font-size: 15px;
+  }
+}
+
+/* Small phones */
+@media (max-width: 480px) {
+  .about-work-section {
+    --nav-offset: 100px;
+    padding: 56px 16px 64px;
+    gap: 32px;
+  }
+
+  .about-heading {
+    font-size: 28px;
+  }
+
+  .about-stat-number {
+    font-size: 40px;
+  }
+
+  .about-text {
+    font-size: 14.5px;
+  }
+
+  .about-btn {
+    padding: 14px 28px;
+  }
+
+  .work-card {
+    width: 90%;
+    aspect-ratio: 4 / 3;
+    max-height: 38vh;
+  }
+
+  .work-card-credit {
+    font-size: 14px;
+  }
+
+  .work-card-credit span {
+    font-size: 10px;
   }
 }

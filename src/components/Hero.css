@@ -21,32 +21,192 @@ body {
   overflow: hidden;
 }
 
+/* Modern mobile browsers: use the dynamic viewport height so the hero
+   doesn't leave a gap or clip when the URL bar shows/hides on scroll.
+   Falls back silently to the 100vh rule above on unsupported browsers. */
+@supports (height: 100dvh) {
+  .hero {
+    height: 100dvh;
+    min-height: 100dvh;
+  }
+}
+
 /* Pins the visual section in place for the duration of the tall
-   wrapper's scroll range, so the camera fly-through is actually
+   wrapper's scroll range, so the animation is actually
    visible while the user scrolls. */
 .hero-sticky {
   position: sticky;
   top: 0;
 }
 
-/* The 3D model fills the entire hero section */
-.hero-canvas-mount {
+/* ============================================================
+   ANIMATION STAGE  (all layers are animated by GSAP in Hero.jsx)
+   z-order: sky < building < clouds < logo < headline < white wash
+   ============================================================ */
+.hero-stage {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 1;
+  overflow: hidden;
+  background: #cfe0ee; /* shows while the sky image loads */
 }
 
-.hero-canvas-mount canvas {
+.hero-layer {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  user-select: none;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+/* 1. Sky fills the whole screen */
+.hero-sky {
+  top: 0;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+  transform-origin: 50% 70%;
+}
+
+/* 2. Building, bottom-centred; zooms from its lower-middle */
+.hero-building-wrap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1vh;
+  display: flex;
+  justify-content: center;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.hero-building {
+  width: min(86vw, 1650px);
+  max-width: none;
+  height: auto;
+  display: block;
+  transform-origin: 50% 75%;
+  will-change: transform, opacity;
+  user-select: none;
+}
+
+/* 3. Clouds in FRONT of the building (start hidden, GSAP fades in) */
+.hero-cloud {
+  bottom: -10%;
+  height: auto;
+  opacity: 0;
+  z-index: 3;
+  transform-origin: 50% 100%;
+}
+
+.hero-cloud-b {
+  left: -10%;
+  width: 120%;
+  bottom: -25%;
+}
+
+/* 4. Big brand word with the building photo showing INSIDE the letters.
+   Want your own logo shape instead? Replace this with an SVG logo and use
+   it as  mask-image: url(/images/logo.svg);  on a div that has the
+   building as its background — same GSAP animation works. */
+.hero-logo {
+  --logo-fs: clamp(6rem, 24vw, 22rem); /* size of the big PMB word */
   position: absolute;
   inset: 0;
-  width: 100% !important;
-  height: 100% !important;
-  display: block;
-  /* No drag-to-rotate control exists, so no grab cursor — the
-     camera is scroll-only and the model never moves on its own. */
-  cursor: default;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 4;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.hero-logo-text {
+  font-family: "Inter", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 900;
+  font-size: var(--logo-fs);
+  /* line-height 1 + vertical padding: background-clip:text only paints inside
+     the box, so a tight line-height was shaving the tops/sides off letters */
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  background-repeat: no-repeat, no-repeat;
+  background-position: 50% 62%, 0 0;
+  background-size: 480% auto, 100% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  padding: 0.12em 0.1em 0.04em;
+}
+
+.hero-logo-sub {
+  /* negative top margin pulls the subtitle up under the letters; it scales
+     with the logo font-size (same clamp as .hero-logo-text) */
+  margin: calc(-0.11 * var(--logo-fs)) 0 0;
+  font-size: clamp(1.4rem, 4.6vw, 4rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #8a6a58;
+  opacity: 0;
+  transform: translateY(24px);
+}
+
+/* 5. Headline block (first thing the visitor sees) */
+.hero-headline {
+  position: absolute;
+  top: 19vh;
+  left: 0;
+  width: 100%;
+  padding: 0 24px;
+  text-align: center;
+  z-index: 6;
+  box-sizing: border-box;
+  will-change: transform, opacity;
+}
+
+.hero-headline h1 {
+  margin: 0;
+  font-family: "Inter", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 800;
+  font-size: clamp(2.6rem, 7.2vw, 6.5rem);
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: #0b0b0b;
+}
+
+.hero-headline p {
+  margin: 1.1rem 0 1.6rem;
+  font-size: clamp(0.9rem, 1.2vw, 1.1rem);
+  color: #111;
+}
+
+.hero-headline p span {
+  color: #555;
+}
+
+.hero-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.4rem;
+  background: #0b0b0b;
+  color: #fff;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  pointer-events: auto;
+}
+
+/* 6. White wash at the end -> hands over to the next section */
+.hero-white {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  z-index: 7;
   pointer-events: none;
 }
 
@@ -60,6 +220,7 @@ body {
   padding: 0 24px;
   z-index: 10;
   pointer-events: none;
+  box-sizing: border-box;
 }
 
 .hero-subtitle {
@@ -124,9 +285,65 @@ body {
 }
 
 /* Responsive Design */
+
+/* Tablet range */
+@media (max-width: 1024px) and (min-width: 769px) {
+  .hero-content {
+    bottom: 50px;
+  }
+
+  .hero-building {
+    width: 100vw;
+  }
+
+  .hero-subtitle {
+    font-size: 0.9rem;
+    padding: 11px 20px;
+  }
+}
+
 @media (max-width: 768px) {
   .hero {
     height: 100vh;
+  }
+
+  /* pushed down so the headline sits closer to the building instead of
+     leaving a big empty band of sky between them */
+  .hero-headline {
+    top: 25vh;
+  }
+
+  /* Phones are tall, the building art is wide. The box is wider than the
+     screen but only lightly cropped (~65% of the picture stays visible), so
+     the house keeps its detail instead of being blown up. Raise width/height
+     for a bigger building, lower them to show more of the scene. */
+  .hero-building {
+    width: 145vw;
+    max-width: none;
+    height: 38vh;
+    object-fit: cover;
+    object-position: 50% 100%;
+  }
+
+  /* Clouds: same idea, taller so they fill the lower screen */
+  .hero-cloud {
+    height: 42vh;
+    object-fit: cover;
+  }
+
+  .hero-cloud-b {
+    left: -25%;
+    width: 150%;
+    height: 50vh;
+  }
+
+  /* Bigger PMB + subtitle on phones */
+  .hero-logo {
+    --logo-fs: 38vw;
+  }
+
+  .hero-logo-sub {
+    font-size: 6.4vw;
   }
 
   .hero-content {

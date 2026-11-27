@@ -7,11 +7,10 @@
 body{
     background:#ffffff;
     font-family:Inter,sans-serif;
-    padding-top:100px;
 }
 
 .navbar{
-    position:relative;
+    position:fixed;
     top:18px;
     left:50%;
     transform:translateX(-50%);
@@ -32,6 +31,23 @@ body{
 
 .nav-logo img{
     width:80px;
+}
+
+/* ------------------------- Large desktop / wide monitors ------------------------- */
+
+@media (min-width:1600px){
+    .navbar{
+        max-width:1600px;
+        padding:16px 32px;
+    }
+    .nav-item{
+        padding:14px 28px;
+        font-size:16px;
+    }
+    .contact-btn{
+        padding:14px 30px;
+        font-size:15px;
+    }
 }
 
 .nav-menu{
@@ -166,9 +182,6 @@ body{
 /* ------------------------- Tablet ------------------------- */
 
 @media (max-width:1024px){
-    body{
-        padding-top:90px;
-    }
     .navbar{
         padding:10px 20px;
     }
@@ -184,9 +197,6 @@ body{
 /* ------------------------- Mobile ------------------------- */
 
 @media (max-width:768px){
-    body{
-        padding-top:80px;
-    }
     .navbar{
         flex-wrap:wrap;
         top:12px;
@@ -252,5 +262,35 @@ body{
     }
     .navbar{
         width:94%;
+    }
+    .nav-item{
+        padding:12px;
+        font-size:14px;
+    }
+    .contact-btn-mobile{
+        padding:10px 20px;
+        font-size:14px;
+    }
+}
+
+/* ------------------------- Very small phones ------------------------- */
+
+@media (max-width:340px){
+    .nav-logo img{
+        width:44px;
+    }
+    .navbar{
+        padding:8px 12px;
+    }
+}
+
+/* ------------------------- Short viewport heights (landscape phones) -------------------------
+   When the open mobile menu would be taller than the viewport, let it
+   scroll internally instead of clipping/overflowing off-screen. */
+
+@media (max-height:480px) and (max-width:900px){
+    .nav-menu.active{
+        max-height:calc(100vh - 90px);
+        overflow-y:auto;
     }
 }

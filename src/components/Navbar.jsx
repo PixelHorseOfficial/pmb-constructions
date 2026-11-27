@@ -2,7 +2,13 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import "./Navbar.css";
 
-const links = ["About", "Projects", "Services", "Blog"];
+const links = [
+  { label: "About", id: "about" },
+  { label: "Interiors", id: "interiors" },
+  { label: "Services", id: "services" },
+  { label: "Clients", id: "clients" },
+  { label: "Leadership", id: "leadership" },
+];
 
 const Navbar = () => {
   const [active, setActive] = useState("About");
@@ -15,23 +21,23 @@ const Navbar = () => {
 
   return (
     <header className="navbar">
-      <div className="nav-logo">
+      <a href="#hero" className="nav-logo">
         <img src="/images/logo.png" alt="Logo" />
-      </div>
+      </a>
 
       <nav
         className={`nav-menu ${menuOpen ? "active" : ""}`}
         onMouseLeave={() => setActive("About")}
       >
-        {links.map((item) => (
+        {links.map(({ label, id }) => (
           <a
-            key={item}
-            href={`#${item.toLowerCase()}`}
+            key={label}
+            href={`#${id}`}
             className="nav-item"
-            onMouseEnter={() => setActive(item)}
-            onClick={() => handleLinkClick(item)}
+            onMouseEnter={() => setActive(label)}
+            onClick={() => handleLinkClick(label)}
           >
-            {active === item && (
+            {active === label && (
               <motion.div
                 layoutId="wave-pill"
                 className="hover-pill"
@@ -44,7 +50,7 @@ const Navbar = () => {
               />
             )}
 
-            <span>{item}</span>
+            <span>{label}</span>
           </a>
         ))}
 

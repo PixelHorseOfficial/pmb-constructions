@@ -674,3 +674,242 @@
   height: 12px;
   background: rgba(255, 255, 255, 0.1);
 }
+
+/* ==========================================================================
+   MOBILE (<= 639px) — left-aligned, card-based layout
+   · brand row: logo + name side by side
+   · navigation as tappable pills
+   · office details inside one bordered card with divided rows
+   · full-width map card
+   ========================================================================== */
+@media (max-width: 639px) {
+  .pmb-footer__container {
+    padding: 48px 20px 28px;
+  }
+
+  .pmb-footer__grid {
+    row-gap: 36px;
+  }
+
+  /* ---- Brand ---------------------------------------------------------- */
+  .pmb-footer__brand-row {
+    gap: 14px;
+  }
+
+  .pmb-footer__logo-badge {
+    width: 56px;
+    height: 56px;
+    min-width: 56px;
+  }
+
+  .pmb-footer__brand-divider {
+    display: block;
+    height: 32px;
+  }
+
+  .pmb-footer__brand-name {
+    display: flex;
+  }
+
+  .pmb-footer__brand-name-text {
+    font-size: 14px;
+    letter-spacing: 0.16em;
+  }
+
+  .pmb-footer__brand-est {
+    font-size: 11px;
+  }
+
+  /* description gets a thin accent rule on the left */
+  .pmb-footer__about {
+    max-width: none;
+    margin-top: 24px;
+    padding-left: 16px;
+    border-left: 2px solid rgba(255, 255, 255, 0.22);
+  }
+
+  .pmb-footer__eyebrow {
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    margin-bottom: 10px;
+  }
+
+  .pmb-footer__desc {
+    font-size: 14px;
+    line-height: 1.75;
+    color: rgba(255, 253, 253, 0.85);
+  }
+
+  .pmb-footer__socials {
+    margin-top: 22px;
+    padding-top: 0;
+    gap: 12px;
+  }
+
+  .pmb-footer__social-btn {
+    width: 42px;
+    height: 42px;
+    color: #cfcfcf;
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+
+  /* ---- Headings ------------------------------------------------------- */
+  .pmb-footer__heading {
+    font-size: 13px;
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  /* ---- Navigation as pills ------------------------------------------- */
+  .pmb-footer__nav-list {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .pmb-footer__nav-link {
+    padding: 11px 18px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 9999px;
+    font-size: 13px;
+    color: #e6e6e6;
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  .pmb-footer__nav-link::after {
+    display: none;
+  }
+
+  .pmb-footer__nav-link:active {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+  }
+
+  /* ---- Office: one card, rows separated by hairlines ------------------ */
+  .pmb-footer__col--office {
+    padding: 22px 20px 6px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.035);
+  }
+
+  .pmb-footer__col--office .pmb-footer__heading {
+    margin-bottom: 4px;
+  }
+
+  .pmb-footer__office-block {
+    gap: 0;
+  }
+
+  .pmb-footer__field {
+    padding: 16px 0;
+    gap: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+  }
+
+  .pmb-footer__col--office .pmb-footer__heading + .pmb-footer__office-block .pmb-footer__field:first-child {
+    border-top: 0;
+  }
+
+  .pmb-footer__field-label {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    color: #8f8f8f;
+  }
+
+  /* phone numbers side by side */
+  .pmb-footer__field-value-col {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+  }
+
+  .pmb-footer__field-link {
+    font-size: 15px;
+    color: #f2f2f2;
+  }
+
+  .pmb-footer__email {
+    font-size: 13.5px;
+    word-break: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .pmb-footer__address-text {
+    font-size: 13.5px;
+    color: #b5b5b5;
+  }
+
+  .pmb-footer__view-map {
+    margin-top: 10px;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #ffffff;
+  }
+
+  /* ---- Map ------------------------------------------------------------ */
+  .pmb-footer__map-card {
+    width: 100%;
+    height: 240px;
+    border-radius: 18px;
+  }
+
+  .pmb-footer__map-city {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .pmb-footer__map-cta {
+    font-size: 11px;
+  }
+
+  /* ---- Bottom bar ----------------------------------------------------- */
+  .pmb-footer__bottom {
+    margin-top: 40px;
+  }
+
+  .pmb-footer__bottom-row {
+    align-items: flex-start;
+    padding-top: 20px;
+    gap: 14px;
+  }
+
+  .pmb-footer__copyright {
+    font-size: 12.5px;
+    line-height: 1.7;
+    text-align: left;
+    color: rgba(255, 255, 255, 0.8);
+  }
+
+  .pmb-footer__locale {
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    color: rgba(255, 255, 255, 0.7);
+  }
+}
+
+/* Very small phones */
+@media (max-width: 360px) {
+  .pmb-footer__container {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .pmb-footer__brand-divider {
+    display: none;
+  }
+
+  .pmb-footer__nav-link {
+    padding: 10px 15px;
+  }
+
+  .pmb-footer__map-card {
+    height: 210px;
+  }
+
+  .pmb-footer__map-city {
+    display: none;
+  }
+}

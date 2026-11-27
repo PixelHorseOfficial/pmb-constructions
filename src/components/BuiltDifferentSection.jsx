@@ -1,5 +1,5 @@
-import { useRef, useMemo } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { useRef, useMemo, useEffect } from "react";
+import { motion, useScroll, useTransform, useSpring, animate } from "framer-motion";
 import "./BuiltDifferentSection.css";
 
 
@@ -21,7 +21,7 @@ const scenes = [
 
 
 const TEXT_VH = 1500;   
-const IMAGE_VH = 500;   
+const IMAGE_VH = 1200;  // bigger share of the scroll = slower image zoom   
 const TOTAL_VH = TEXT_VH + IMAGE_VH;
 
 // Where the text phase would end, as a fraction of the OVERALL progress
@@ -34,6 +34,34 @@ const TEXT_END = TEXT_VH / TOTAL_VH; // 0.75
 const IMAGE_OVERLAP_VH = 0;
 const IMAGE_START = (TEXT_VH - IMAGE_OVERLAP_VH) / TOTAL_VH;
 const IMAGE_END = 1;
+
+/* ------------------------------------------------------------------
+   STEP SCROLLING — ONE SCROLL = ONE TEXT
+   While this section is pinned, every wheel notch / swipe / arrow key
+   jumps to the NEXT stop below (and back one stop on the way up). The
+   existing letter animations still run off scroll progress, so each
+   jump plays exactly one "text out -> next text in" transition.
+
+   Stops are positions in the overall progress (0 -> 1):
+     0                 -> first phrase
+     middle of scene n -> phrase n   (n = 1..last)
+   After the LAST phrase the image zoom is NOT stepped any more: it is
+   scrubbed continuously by normal (Lenis-smoothed) scrolling, so the
+   zoom is one unbroken, smooth motion with no stops or pauses in it.
+   Scrolling back up re-enters step mode once you are back in the text part.
+------------------------------------------------------------------ */
+const SCENE_SEGMENT = TEXT_END / scenes.length;
+const STEP_PROGRESS = [
+  0,
+  ...scenes.slice(1).map((_, k) => (k + 1.5) * SCENE_SEGMENT),
+];
+// from here on (the image zoom) scrolling is free / continuous, not stepped
+const FREE_ZONE_START = IMAGE_START;
+const STEP_EPS = 0.004;          // tolerance when comparing progress values
+const STEP_DURATION = 1.2;       // seconds one text-to-text transition takes
+const STEP_COOLDOWN_MS = 250;    // extra pause after a step before the next
+const GESTURE_GAP_MS = 140;      // silence that marks the end of a wheel gesture
+const TOUCH_THRESHOLD = 30;      // px of swipe needed to trigger a step
 
 // Splits a phrase into per-word letter arrays so word groups stay intact
 // (no mid-word wrapping) while each letter can still animate on its own.
@@ -218,7 +246,12 @@ const ZoomImage = ({ progress }) => {
   const imageProgress = useTransform(progress, [IMAGE_START, IMAGE_END], [0, 1], {
     clamp: true,
   });
-  const scale = useTransform(imageProgress, [0, 0.5, 1], [0, 1, 1]);
+  // grows across the WHOLE image phase (previously finished at the halfway
+  // point), so each of the IMAGE_STEPS scrolls reveals a bit more of it
+  const rawScale = useTransform(imageProgress, [0, 1], [0, 1]);
+  // light spring on top of the scroll smoothing: removes any stepping or
+  // jitter from wheel notches so the zoom glides continuously
+  const scale = useSpring(rawScale, { stiffness: 140, damping: 32, mass: 0.6, restDelta: 0.0005 });
 
   return (
     <motion.img
@@ -241,6 +274,173 @@ const BuiltDifferentSection = () => {
     target: containerRef,
     offset: ["start start", "end end"],
   });
+
+  /* ---------- step scrolling: one scroll = one text ---------- */
+  useEffect(() => {
+    const section = containerRef.current;
+    if (!section) return;
+    const sticky = section.querySelector(".built-different-sticky");
+    if (!sticky) return;
+
+    let busy = false;          // a step animation (+ cooldown) is running
+    let gestureLive = false;   // current wheel gesture already used its step
+    let gestureTimer = null;
+    let cooldownTimer = null;
+    let safetyTimer = null;
+    let anim = null;
+    let touchStartY = null;
+    let touchHandled = false;
+
+    const getTop = () => section.getBoundingClientRect().top + window.scrollY;
+    const getDistance = () => Math.max(1, section.offsetHeight - sticky.offsetHeight);
+    const getProgress = () =>
+      Math.min(1, Math.max(0, (window.scrollY - getTop()) / getDistance()));
+
+    // pinned = the sticky screen is currently filling the viewport
+    const isPinned = () => {
+      const r = section.getBoundingClientRect();
+      return r.top <= 1 && r.bottom >= window.innerHeight - 1;
+    };
+
+    const nextTarget = (dir, p) =>
+      dir > 0
+        ? STEP_PROGRESS.find((s) => s > p + STEP_EPS)
+        : [...STEP_PROGRESS].reverse().find((s) => s < p - STEP_EPS);
+
+    // true when there is no further stop in that direction (-> let the page scroll on)
+    const atEdge = (dir) => nextTarget(dir, getProgress()) === undefined;
+
+    // true during the image zoom: no stepping, normal smooth scrolling
+    const inFreeZone = () => getProgress() > FREE_ZONE_START + STEP_EPS;
+
+    const finish = () => {
+      clearTimeout(cooldownTimer);
+      cooldownTimer = setTimeout(() => {
+        busy = false;
+      }, STEP_COOLDOWN_MS);
+    };
+
+    const goTo = (progress) => {
+      const to = getTop() + progress * getDistance();
+      busy = true;
+      clearTimeout(cooldownTimer);
+      clearTimeout(safetyTimer);
+      safetyTimer = setTimeout(finish, STEP_DURATION * 1000 + 400);
+
+      // Prefer the page's Lenis instance (set in Hero.jsx) so the two smooth
+      // scrollers never fight; fall back to a plain animated scrollTo.
+      const lenis = window.__lenis;
+      if (lenis && typeof lenis.scrollTo === "function") {
+        lenis.scrollTo(to, {
+          duration: STEP_DURATION,
+          easing: easeInOutCubic,
+          force: true,
+          lock: true,
+          onComplete: finish,
+        });
+      } else {
+        if (anim) anim.stop();
+        anim = animate(window.scrollY, to, {
+          duration: STEP_DURATION,
+          ease: easeInOutCubic,
+          onUpdate: (v) => window.scrollTo({ top: v, behavior: "instant" }),
+          onComplete: finish,
+        });
+      }
+    };
+
+    const step = (dir) => {
+      const target = nextTarget(dir, getProgress());
+      if (target === undefined) return false;
+      goTo(target);
+      return true;
+    };
+
+    /* ----- mouse wheel / trackpad ----- */
+    const onWheel = (e) => {
+      if (e.ctrlKey || !isPinned() || inFreeZone()) return;
+      const dir = Math.sign(e.deltaY);
+      if (!dir) return;
+
+      // first / last stop + a fresh gesture -> leave the section normally
+      if (atEdge(dir) && !busy && !gestureLive) return;
+
+      // otherwise we own this event (also swallows trackpad inertia)
+      e.preventDefault();
+      e.stopImmediatePropagation();
+
+      clearTimeout(gestureTimer);
+      gestureTimer = setTimeout(() => {
+        gestureLive = false;
+      }, GESTURE_GAP_MS);
+
+      if (busy || gestureLive) return;
+      gestureLive = true;
+      step(dir);
+    };
+
+    /* ----- keyboard ----- */
+    const onKey = (e) => {
+      if (!isPinned() || inFreeZone() || e.altKey || e.ctrlKey || e.metaKey) return;
+      const t = e.target;
+      if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
+
+      let dir = 0;
+      if (e.key === "ArrowDown" || e.key === "PageDown") dir = 1;
+      else if (e.key === "ArrowUp" || e.key === "PageUp") dir = -1;
+      else if (e.key === " ") dir = e.shiftKey ? -1 : 1;
+      if (!dir) return;
+
+      if (atEdge(dir) && !busy) return;
+      e.preventDefault();
+      if (!busy) step(dir);
+    };
+
+    /* ----- touch swipe ----- */
+    const onTouchStart = (e) => {
+      touchStartY = e.touches[0].clientY;
+      touchHandled = false;
+    };
+
+    const onTouchMove = (e) => {
+      if (touchStartY === null || !isPinned() || inFreeZone()) return;
+      const dy = touchStartY - e.touches[0].clientY; // > 0 = swiping up = forward
+      const dir = Math.sign(dy);
+      if (!dir) return;
+
+      if (atEdge(dir) && !busy && !touchHandled) return; // leave the section
+
+      if (e.cancelable) e.preventDefault(); // stop native scrolling
+      if (!touchHandled && !busy && Math.abs(dy) > TOUCH_THRESHOLD) {
+        touchHandled = true;
+        step(dir);
+      }
+    };
+
+    const onTouchEnd = () => {
+      touchStartY = null;
+    };
+
+    window.addEventListener("wheel", onWheel, { passive: false, capture: true });
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: false });
+    window.addEventListener("touchend", onTouchEnd, { passive: true });
+    window.addEventListener("touchcancel", onTouchEnd, { passive: true });
+
+    return () => {
+      window.removeEventListener("wheel", onWheel, { capture: true });
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onTouchMove);
+      window.removeEventListener("touchend", onTouchEnd);
+      window.removeEventListener("touchcancel", onTouchEnd);
+      clearTimeout(gestureTimer);
+      clearTimeout(cooldownTimer);
+      clearTimeout(safetyTimer);
+      if (anim) anim.stop();
+    };
+  }, []);
 
   return (
     <section ref={containerRef} className="built-different-section">

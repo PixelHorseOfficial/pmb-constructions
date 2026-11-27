@@ -1,8 +1,8 @@
 import "./Hero.css";
 import { useEffect, useRef, useState } from "react";
-import * as THREE from "three";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import Lenis from "lenis";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Navbar from "./Navbar";
 import About from "./About";
 import Quality from "./Quality";
@@ -15,299 +15,274 @@ import Team from "./Team";
 import Footer from "./Footer";
 import Stats from "./Stats";
 
+gsap.registerPlugin(ScrollTrigger);
+// Mobile browsers resize the viewport as their URL bar shows/hides
+// while scrolling — without this, ScrollTrigger treats that as a
+// real resize and can cause a visible jump/glitch mid-scroll.
+ScrollTrigger.config({ ignoreMobileResize: true });
+
 /* ============================================================
-   CAMERA / ANIMATION CONFIG
+   HERO: SCROLL-SCRUBBED "ZOOM INTO THE BUILDING" ANIMATION
    ============================================================
-   The GLB now ships a fully authored camera fly-through (baked
-   translation + rotation keyframes on a node literally named
-   "Camera") plus door-opening animations, all sharing one timeline.
-   We no longer guess a path from the bounding box — we just play
-   the real thing back, scrubbed by scroll position instead of by
-   wall-clock time. */
-// Set true temporarily to free-orbit the model with OrbitControls
-// (drag to look around, scroll to zoom) instead of the authored
-// camera + animation. Useful for sanity-checking the model itself.
-// Turn back off before shipping.
-const DEBUG = false;
+   No 3D engine needed. It is layered 2D images + a text mask, all
+   driven by ONE GSAP timeline that is scrubbed by scroll (Lenis
+   smooths the scroll). Scroll down = plays forward, up = reverses.
+
+   Scenes (timeline units, see TIMELINE below):
+   1. Headline + building sit on the sky.
+   2. Building zooms in (camera-moving-forward feel), headline fades,
+      clouds rise in front of the building (parallax = depth).
+   3. The big brand word appears with the building photo visible
+      INSIDE the letters (CSS background-clip:text), then settles.
+   4. Everything fades to white -> the next section (About) scrolls in.
+
+   IMAGES (put them in  public/images/ ):
+   - hero_bg1.png : sky background (full-bleed, 16:9 or taller, JPG/PNG)
+   - hero_bg2.png : building photo, transparent PNG/WebP cut-out
+                    (bottom edge can fade out). ~2400px wide is plenty.
+   - hero_bg3.png : clouds, transparent PNG, wide (~2400px), soft edges.
+   Rename the files here if yours differ. */
+const IMAGES = {
+  sky: "/images/hero-bg-1.png",
+  building: "/images/hero-bg-2.png",
+  clouds: "/images/hero-bg-4.png",
+};
+
+const TEXT = {
+  headline: "From Blueprint to Reality",
+  subline: "Beyond Walls. Beyond Expectations",
+  subline2: "Creating meaningful spaces with design and precision.",
+  button: "Start your project",
+  buttonHref: "#about",
+  logo: "PMB", // the word that the building shows through
+  logoSub: "Interiors & Construction", // the subline under the big word
+};
 
 const CONFIG = {
-  SCROLL_LENGTH_VH: 400,
-  // Smooths the scroll -> playback-time mapping so fast scroll
-  // wheel/trackpad flicks don't visibly "snap" the animation.
-  // Smaller = snappier/more literal, larger = smoother/laggier.
-  DAMPING: 0.08,
+  SCROLL_LENGTH_VH: 480, // longer = slower / more cinematic
+  // Lenis is the single source of smoothing (ScrollTrigger scrub: true
+  // adds no extra lag), so there are never two easing systems fighting.
+  LENIS_DURATION: 2.2,
+  LENIS_EASING: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+  WHEEL_MULTIPLIER: 0.6,
+  TOUCH_MULTIPLIER: 0.9,
 };
 
 const Hero = () => {
   const wrapperRef = useRef(null);
-  const stickyRef = useRef(null);
-  const canvasMountRef = useRef(null);
-  const modelRef = useRef(null);
-  const sceneRef = useRef(null);
-  const cameraRef = useRef(null);
-  const rendererRef = useRef(null);
-  const mixerRef = useRef(null);
-  const actionsRef = useRef([]); // [{ action, duration }]
-  const totalDurationRef = useRef(0);
+  const stageRef = useRef(null);
   const [loading, setLoading] = useState(true);
   const [loadProgress, setLoadProgress] = useState(0);
-  const scrollProgressRef = useRef(0);
-  const smoothProgressRef = useRef(0);
+  const [loadError, setLoadError] = useState(false);
 
+  /* ---------- preload the hero images ---------- */
   useEffect(() => {
-    if (!wrapperRef.current || !canvasMountRef.current) return;
+    const urls = Object.values(IMAGES);
+    let done = 0;
+    let cancelled = false;
+    const tick = () => {
+      done += 1;
+      if (cancelled) return;
+      setLoadProgress(Math.round((done / urls.length) * 100));
+      if (done === urls.length) {
+        setLoading(false);
+        requestAnimationFrame(() => ScrollTrigger.refresh());
+      }
+    };
+    urls.forEach((src) => {
+      const img = new Image();
+      img.onload = tick;
+      img.onerror = () => {
+        console.error(`[Hero] could not load ${src} — check public${src}`);
+        if (!cancelled) setLoadError(true);
+        tick();
+      };
+      img.src = src;
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
-    let rafId = null;
-    let modelLoaded = false;
-
+  /* ---------- Lenis + GSAP scrubbed timeline ---------- */
+  useEffect(() => {
     const wrapper = wrapperRef.current;
-    const mount = canvasMountRef.current;
+    const stage = stageRef.current;
+    if (!wrapper || !stage) return;
 
-    // ---------- Scene / fallback camera / renderer ----------
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xffffff);
-    sceneRef.current = scene;
+    const lenis = new Lenis({
+      duration: CONFIG.LENIS_DURATION,
+      easing: CONFIG.LENIS_EASING,
+      smoothWheel: true,
+      wheelMultiplier: CONFIG.WHEEL_MULTIPLIER,
+      touchMultiplier: CONFIG.TOUCH_MULTIPLIER,
+    });
+    // shared so other sections (BuiltDifferentSection) can drive the same
+    // smooth scroller instead of fighting it
+    window.__lenis = lenis;
+    lenis.on("scroll", ScrollTrigger.update);
+    const lenisRaf = (time) => lenis.raf(time * 1000);
+    gsap.ticker.add(lenisRaf);
+    gsap.ticker.lagSmoothing(0);
 
-    let width = mount.clientWidth;
-    let height = mount.clientHeight;
+    const ctx = gsap.context(() => {
+      const q = gsap.utils.selector(stage);
+      const mobile = window.matchMedia("(max-width: 768px)").matches;
+      // building is larger at rest now, so it needs less zoom than before
+      const zoom = mobile ? 1.45 : 2.6;
 
-    // Fallback camera: used only for DEBUG orbit mode, or if a given
-    // GLB unexpectedly has no embedded camera. The real playback
-    // uses the GLB's own animated "Camera" node instead (see below).
-    const fallbackCamera = new THREE.PerspectiveCamera(35, width / height, 0.1, 10000);
-    fallbackCamera.up.set(0, 1, 0);
-    cameraRef.current = fallbackCamera;
+      const tl = gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: {
+          trigger: wrapper,
+          start: "top top",
+          end: "bottom bottom",
+          scrub: true,
+          invalidateOnRefresh: true,
+        },
+      });
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
-    mount.appendChild(renderer.domElement);
-    rendererRef.current = renderer;
+      /* TIMELINE (0 -> 10). Tweak the numbers to re-time any scene. */
 
-    let controls = null;
-    if (DEBUG) {
-      renderer.domElement.style.pointerEvents = "auto";
-      controls = new OrbitControls(fallbackCamera, renderer.domElement);
-      controls.enableDamping = true;
-    }
+      // 1-2. headline leaves, building zooms in
+      tl.to(q(".hero-scroll-hint"), { opacity: 0, duration: 0.5 }, 0)
+        .to(q(".hero-headline"), { y: -80, opacity: 0, duration: 1.6, ease: "power1.in" }, 0)
+        .to(q(".hero-building"), { scale: zoom, y: "4vh", duration: 4.4, ease: "power1.inOut" }, 0)
+        .to(q(".hero-sky"), { scale: 1.15, duration: 8 }, 0); // 8 = total timeline length
 
-    // ---------- Lighting ----------
-    scene.add(new THREE.AmbientLight(0xffffff, 0.8));
-    const keyLight = new THREE.DirectionalLight(0xffffff, 0.9);
-    keyLight.position.set(10, 15, 10);
-    scene.add(keyLight);
-    const fillLight = new THREE.DirectionalLight(0xffffff, 0.4);
-    fillLight.position.set(-10, 8, -10);
-    scene.add(fillLight);
+      // clouds drift up in front of the building (parallax depth)
+      tl.fromTo(q(".hero-cloud-a"), { opacity: 0, yPercent: 35, scale: 1 },
+                { opacity: 1, yPercent: -8, scale: 1.25, duration: 4, ease: "power1.out" }, 0.6)
+        .fromTo(q(".hero-cloud-b"), { opacity: 0, yPercent: 60, scale: 1 },
+                { opacity: 1, yPercent: 5, scale: 1.45, duration: 4.5, ease: "power1.out" }, 1.2);
 
-    // ---------- Load model ----------
-    const loader = new GLTFLoader();
-    loader.load(
-      // NOTE: filename changed to level_4-1.glb in this upload. Make
-      // sure the deployed file at /public/models/ matches this path
-      // (either rename it to level_4-1.glb, or edit this string back
-      // to level_4.glb once you overwrite the old one).
-      "/models/level_4-1.glb",
-      (gltf) => {
-        const model = gltf.scene;
-        if (modelRef.current) scene.remove(modelRef.current);
-        scene.add(model);
-        modelRef.current = model;
-        // Deliberately NOT re-centering/re-positioning the model here.
-        // The camera and the doors are all part of the same authored
-        // scene graph — shifting the model would shift the camera and
-        // doors by the exact same amount and keep everything in sync,
-        // but there's no reason to: the animation was authored against
-        // these exact coordinates, so we leave them untouched.
+      // 3. building dissolves into the big logo letters
+      tl.to(q(".hero-building"), { opacity: 0, duration: 1.2 }, 3.4)
+        .to(q(".hero-logo"), { opacity: 1, duration: 1.0 }, 3.2)
+        .fromTo(q(".hero-logo"), { scale: 1.8 }, { scale: 1, duration: 2.6, ease: "power2.out" }, 3.2)
+        .fromTo(q(".hero-logo-text"), { backgroundSize: "480% auto, 100% 100%" },
+                { backgroundSize: "135% auto, 100% 100%", duration: 2.8, ease: "power2.out" }, 3.2)
+        .to(q(".hero-logo-sub"), { opacity: 1, y: 0, duration: 0.9 }, 4.6);
 
-        // Use the GLB's own animated camera as the render camera,
-        // instead of copying its position/rotation onto a separate
-        // camera every frame. This is the camera the fly-through was
-        // actually designed with (FOV included).
-        const embeddedCam = model.getObjectByProperty("isCamera", true) || model.getObjectByName("Camera");
-        let activeCamera = fallbackCamera;
-        if (embeddedCam) {
-          embeddedCam.aspect = width / height;
-          embeddedCam.updateProjectionMatrix();
-          activeCamera = embeddedCam;
-          cameraRef.current = embeddedCam;
-          // eslint-disable-next-line no-console
-          console.log("[Hero] using embedded animated GLB camera:", embeddedCam);
-        } else {
-          // eslint-disable-next-line no-console
-          console.warn("[Hero] no embedded camera found in GLB — using fallback camera.");
-        }
+      // hold the logo for a beat, then clouds + white wash out the hero
+      // Everything finishes together at 8.0 (= end of the pin), so the white
+      // screen only appears as the hero is released and never holds on its own.
+      tl.to(q(".hero-cloud-a, .hero-cloud-b"), { yPercent: "-=25", duration: 2.0 }, 5.8)
+        .to(q(".hero-white"), { opacity: 1, duration: 1.4 }, 6.6)
+        .to(q(".hero-logo"), { opacity: 0, y: -40, duration: 1.2 }, 6.8);
 
-        // ---------- Wire up all baked animations ----------
-        // Every clip (camera fly-through + each door swing) shares one
-        // timeline in seconds, so we can drive them all off the same
-        // scrubbed time value with no per-clip rescaling.
-        if (gltf.animations && gltf.animations.length > 0) {
-          const mixer = new THREE.AnimationMixer(model);
-          const actions = gltf.animations.map((clip) => {
-            const action = mixer.clipAction(clip);
-            action.loop = THREE.LoopOnce;
-            action.clampWhenFinished = true;
-            action.play();
-            // Scroll-driven, not real-time: pause and manually scrub
-            // action.time every frame instead of letting it run free.
-            action.paused = true;
-            // eslint-disable-next-line no-console
-            console.log(`[Hero] loaded animation "${clip.name}" (${clip.duration.toFixed(2)}s)`);
-            return { action, duration: clip.duration };
-          });
-          mixerRef.current = mixer;
-          actionsRef.current = actions;
-          totalDurationRef.current = Math.max(...actions.map((a) => a.duration));
-          // Set the opening frame (progress = 0) immediately so there's
-          // no flash of the wrong pose before the first scroll event.
-          actions.forEach(({ action }) => {
-            action.time = 0;
-          });
-          mixer.update(0);
-        } else {
-          // eslint-disable-next-line no-console
-          console.warn("[Hero] GLB has no animations — camera will stay static at its rest pose.");
-        }
-
-        if (DEBUG) {
-          const box = new THREE.Box3().setFromObject(model);
-          const size = box.getSize(new THREE.Vector3());
-          fallbackCamera.position.set(size.x, size.y, Math.max(size.x, size.z) * 1.2);
-          fallbackCamera.lookAt(0, 0, 0);
-          controls?.target.set(0, 0, 0);
-        }
-
-        modelLoaded = true;
-        setLoading(false);
-      },
-      (progress) => {
-        if (progress.total) {
-          setLoadProgress(Math.round((progress.loaded / progress.total) * 100));
-        }
-      },
-      (error) => {
-        console.error("Error loading model:", error);
-        setLoading(false);
-      }
-    );
-
-    // ---------- Scroll progress handler ----------
-    const handleScroll = () => {
-      const rect = wrapper.getBoundingClientRect();
-      const scrollableDistance = wrapper.offsetHeight - window.innerHeight;
-      const scrolled = -rect.top;
-      const progress = scrollableDistance > 0 ? scrolled / scrollableDistance : 0;
-      scrollProgressRef.current = Math.min(Math.max(progress, 0), 1);
-    };
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll();
-
-    // ---------- Animation loop ----------
-    const animate = () => {
-      rafId = requestAnimationFrame(animate);
-
-      if (DEBUG) {
-        controls?.update();
-      } else if (modelLoaded && mixerRef.current) {
-        // Smooth the raw scroll progress so quick scroll flicks don't
-        // make the playback visibly jump/snap.
-        smoothProgressRef.current +=
-          (scrollProgressRef.current - smoothProgressRef.current) * CONFIG.DAMPING;
-
-        const t = smoothProgressRef.current * totalDurationRef.current;
-        actionsRef.current.forEach(({ action, duration }) => {
-          action.time = Math.min(t, duration);
-        });
-        mixerRef.current.update(0);
-      }
-
-      renderer.render(scene, cameraRef.current || fallbackCamera);
-    };
-    animate();
-
-    // ---------- Resize handler ----------
-    const handleResize = () => {
-      width = mount.clientWidth;
-      height = mount.clientHeight;
-      renderer.setSize(width, height);
-
-      fallbackCamera.aspect = width / height;
-      fallbackCamera.updateProjectionMatrix();
-
-      if (cameraRef.current) {
-        cameraRef.current.aspect = width / height;
-        cameraRef.current.updateProjectionMatrix();
-      }
-    };
-    window.addEventListener("resize", handleResize);
+      // No tail padding: the timeline ends (8.0) exactly when the white wash
+      // finishes, so the pinned hero releases straight into the About section
+      // instead of leaving a blank white scroll gap.
+    }, stage);
 
     return () => {
-      if (rafId !== null) cancelAnimationFrame(rafId);
-      window.removeEventListener("scroll", handleScroll);
-      window.removeEventListener("resize", handleResize);
-      controls?.dispose();
-      mixerRef.current?.stopAllAction();
-
-      if (modelRef.current) {
-        scene.remove(modelRef.current);
-        modelRef.current.traverse((child) => {
-          if (child.isMesh) {
-            child.geometry?.dispose();
-            if (Array.isArray(child.material)) {
-              child.material.forEach((m) => m.dispose());
-            } else {
-              child.material?.dispose();
-            }
-          }
-        });
-        modelRef.current = null;
-      }
-
-      if (renderer.domElement.parentNode === mount) {
-        mount.removeChild(renderer.domElement);
-      }
-      renderer.dispose();
+      ctx.revert();
+      gsap.ticker.remove(lenisRaf);
+      if (window.__lenis === lenis) delete window.__lenis;
+      lenis.destroy();
     };
   }, []);
 
   return (
     <>
+      <Navbar />
+
       <div
+        id="hero"
         className="hero-scroll-wrapper"
         ref={wrapperRef}
         style={{ height: `${CONFIG.SCROLL_LENGTH_VH}vh` }}
       >
-        <section className="hero hero-sticky" ref={stickyRef}>
-          <Navbar />
+        <section className="hero hero-sticky">
+          <div className="hero-stage" ref={stageRef}>
+            <img className="hero-layer hero-sky" src={IMAGES.sky} alt="" draggable="false" />
 
-          <div className="hero-canvas-mount" ref={canvasMountRef} />
+            <div className="hero-building-wrap">
+              <img className="hero-building" src={IMAGES.building} alt="" draggable="false" />
+            </div>
+
+            <img className="hero-layer hero-cloud hero-cloud-a" src={IMAGES.clouds} alt="" draggable="false" />
+            <img className="hero-layer hero-cloud hero-cloud-b" src={IMAGES.clouds} alt="" draggable="false" />
+
+            <div className="hero-logo">
+              <div
+                className="hero-logo-text"
+                style={{
+                  // 2nd layer is a solid fallback so letter areas the building
+                  // PNG doesn't cover (transparent edges) never get cut away
+                  backgroundImage: `url(${IMAGES.building}), linear-gradient(180deg, #d9b48a 0%, #b98a5e 45%, #6f5a4a 100%)`,
+                }}
+                aria-label={TEXT.logo}
+              >
+                {TEXT.logo}
+              </div>
+              <p className="hero-logo-sub">{TEXT.logoSub}</p>
+            </div>
+
+            <div className="hero-headline">
+              <h1>{TEXT.headline}</h1>
+              <p>
+                <strong>{TEXT.subline}</strong> <span>{TEXT.subline2}</span>
+              </p>
+              <a className="hero-btn" href={TEXT.buttonHref}>
+                {TEXT.button} <span aria-hidden="true">&rarr;</span>
+              </a>
+            </div>
+
+            <div className="hero-white" />
+
+            <div className="hero-content">
+              {/* <p className="hero-subtitle hero-scroll-hint">Scroll to explore</p> */}
+            </div>
+          </div>
 
           {loading && (
             <div className="loading-overlay">
               <div className="loading-spinner"></div>
-              <p className="loading-text">Loading 3D Model...</p>
+              <p className="loading-text">Loading...</p>
               <p className="loading-progress">{loadProgress}%</p>
             </div>
           )}
 
-          <div className="hero-content">
-            <p className="hero-subtitle">Scroll down to explore the interior</p>
-          </div>
+          {loadError && !loading && (
+            <div className="loading-overlay">
+              <p className="loading-text">Could not load hero images.</p>
+              <p className="loading-progress">
+                Check public/images/hero-bg-1.png, hero-bg-2.png, hero-bg-4.png
+              </p>
+            </div>
+          )}
         </section>
       </div>
 
-      <About />
+      <section id="about">
+        <About />
+      </section>
+
       <Quality />
 
       <Stats />
-      <Interior />
-      <BuiltDifferentSection />
-      <Service />
-      <Trusted />
-      <Team/>
 
-      <Footer/>
+      <section id="interiors">
+        <Interior />
+      </section>
+
+      <BuiltDifferentSection />
+
+      <section id="services">
+        <Service />
+      </section>
+
+      <section id="clients">
+        <Trusted />
+      </section>
+
+      <section id="leadership">
+        <Team />
+      </section>
+
+      <Footer />
     </>
   );
 };
