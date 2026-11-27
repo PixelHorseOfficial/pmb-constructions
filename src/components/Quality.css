@@ -1,0 +1,306 @@
+/* Quality.css - Concept 07 (Micro-Interactions), plain CSS, no Tailwind needed */
+
+.quality-section {
+  position: relative;
+  background: #ffffff;
+  width : 100%;
+  height : 100vh;
+  padding: 96px 0;
+  overflow: hidden;
+    font-family: "Poppins", sans-serif;
+}
+
+.quality-container {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* Heading */
+.quality-heading-wrap {
+  text-align: center;
+  max-width: 896px;
+  margin: 0 auto 80px;
+}
+
+.quality-heading {
+  font-size: 38px;
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  color: #2d1b5a;
+  margin: 0;
+}
+
+.quality-heading-accent {
+  color: #4b2a8b;
+}
+
+/* Grid layout: stacked on mobile, 3 columns on desktop */
+.quality-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 40px;
+  align-items: center;
+}
+
+/* ===== Side panels ===== */
+
+.quality-panel {
+  position: relative;
+  padding: 36px;
+  border-radius: 24px;
+  border: 1px solid #f3f4f6;
+  background: #ffffff;
+  overflow: hidden;
+  cursor: default;
+  transform: translateY(0) scale(1);
+  transition:
+    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.4s ease;
+  will-change: transform;
+}
+
+/* Lift, scale, and deepen the shadow on hover */
+.quality-panel:hover {
+  transform: translateY(-10px) scale(1.02);
+  border-color: #e9e0ff;
+  box-shadow:
+    0 30px 70px -20px rgba(75, 42, 139, 0.28),
+    0 0 0 1px rgba(75, 42, 139, 0.08);
+}
+
+/* Light "shine" sweep that glides across the card on hover */
+.quality-panel::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -60%;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(
+    115deg,
+    transparent,
+    rgba(255, 255, 255, 0.65),
+    transparent
+  );
+  transform: skewX(-20deg);
+  transition: left 0.75s ease;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.quality-panel:hover::after {
+  left: 140%;
+}
+
+/* Keep real content above the shine layer */
+.quality-panel-content {
+  position: relative;
+  z-index: 2;
+}
+
+.quality-panel-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.quality-panel-title {
+  font-weight: 700;
+  color: #4b2a8b;
+  margin: 0;
+  transition: color 0.3s ease;
+}
+
+.quality-panel:hover .quality-panel-title {
+  color: #3d1e6e;
+}
+
+/* Arrow that slides in beside the title on hover */
+.quality-panel-arrow {
+  display: inline-block;
+  color: #4b2a8b;
+  font-weight: 700;
+  opacity: 0;
+  transform: translateX(-6px);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.quality-panel:hover .quality-panel-arrow {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* Accent underline that grows under the title on hover */
+.quality-panel-underline {
+  display: block;
+  height: 2px;
+  width: 0;
+  margin: 10px 0 16px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #4b2a8b, #a78bfa);
+  transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.quality-panel:hover .quality-panel-underline {
+  width: 48px;
+}
+
+.quality-panel-text {
+  font-size: 15px;
+  line-height: 28px;
+  color: #4b5563;
+  margin: 0;
+  transition: color 0.3s ease, transform 0.4s ease;
+}
+
+.quality-panel:hover .quality-panel-text {
+  color: #374151;
+  transform: translateY(-2px);
+}
+
+/* ===== Center before/after compare circle ===== */
+
+.quality-compare-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  order: -1;
+}
+
+.quality-compare {
+  position: relative;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #f3f4f6;
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.25);
+  cursor: ew-resize;
+  user-select: none;
+}
+
+.quality-compare-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.quality-compare-clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.quality-compare-img-overlay {
+  position: absolute;
+  inset: 0;
+  width: 340px;
+  height: 340px;
+  object-fit: cover;
+  max-width: none;
+}
+
+.quality-compare-divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: #ffffff;
+}
+
+.quality-compare-handle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ===== CTA button (right panel) ===== */
+
+.quality-cta {
+  margin-top: 24px;
+  padding: 12px 24px;
+  border: none;
+  border-radius: 999px;
+  background: #4b2a8b;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.4s ease;
+}
+
+.quality-cta:hover {
+  background: #3d1e6e;
+}
+
+/* Button lifts a bit extra when the whole card is hovered */
+.quality-panel:hover .quality-cta {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 26px -10px rgba(75, 42, 139, 0.5);
+}
+
+/* Desktop layout (matches Tailwind's lg: breakpoint, 1024px) */
+@media (min-width: 1024px) {
+  .quality-section {
+    padding: 128px 0;
+  }
+
+  .quality-container {
+    padding: 0 40px;
+  }
+
+  .quality-heading {
+    font-size: 56px;
+  }
+
+  .quality-grid {
+    grid-template-columns: 1.15fr 1.2fr 1.15fr;
+  }
+
+  .quality-compare-wrap {
+    order: 0;
+  }
+
+  .quality-compare {
+    width: 440px;
+    height: 440px;
+  }
+
+  .quality-compare-img-overlay {
+    width: 440px;
+    height: 440px;
+  }
+}
+
+/* Respect users who prefer reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .quality-panel,
+  .quality-panel::after,
+  .quality-panel-arrow,
+  .quality-panel-underline,
+  .quality-panel-text,
+  .quality-cta {
+    transition: none !important;
+  }
+
+  .quality-panel:hover {
+    transform: none;
+  }
+}

@@ -1,0 +1,398 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap");
+
+/* ------------------------------------------------------------------ */
+/*  Keyframes                                                          */
+/* ------------------------------------------------------------------ */
+
+@keyframes journeyFloatY {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes journeyBadgePop {
+  0% {
+    transform: scale(0);
+  }
+  60% {
+    transform: scale(1.2);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes journeyDashFlow {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Base / layout                                                      */
+/* ------------------------------------------------------------------ */
+
+.journey-page {
+  min-height: 40vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* background:#ffffff; */
+  font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.journey-section {
+  position: relative;
+  width: 100%;
+  background: #ffffff;
+  padding: 80px 24px;
+  overflow: hidden;
+}
+
+@media (min-width: 768px) {
+  .journey-section {
+    padding-left: 40px;
+    padding-right: 40px;
+  }
+}
+
+.journey-glow {
+  pointer-events: none;
+  position: absolute;
+  width: 400px;
+  height: 400px;
+  border-radius: 9999px;
+  filter: blur(80px);
+  background: #4b2e83;
+  opacity: 0.04;
+}
+
+.journey-glow--top {
+  top: -96px;
+  left: -128px;
+}
+
+.journey-glow--bottom {
+  bottom: -96px;
+  right: -128px;
+}
+
+.journey-container {
+  position: relative;
+  margin: 0 auto;
+  max-width: 1280px;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Header                                                             */
+/* ------------------------------------------------------------------ */
+
+.journey-header {
+  text-align: center;
+  margin-bottom: 72px;
+}
+
+.journey-eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  font-size: 12px;
+  font-weight: 600;
+  color: #6b5b95;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.journey-eyebrow.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.journey-title {
+  margin: 16px 0 0;
+  font-weight: 800;
+  line-height: 0.95;
+  font-size: 40px;
+  color: #3e2a6b;
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: 0.08s;
+}
+
+.journey-title.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (min-width: 768px) {
+  .journey-title {
+    font-size: 56px;
+    text-align: center;
+  }
+}
+
+.journey-progress-track {
+  margin-top: 32px;
+  margin-left: 40%;
+  display: flex;
+  justify-content: center;
+}
+
+.journey-progress-track::before {
+  content: "";
+  display: none;
+}
+
+.journey-progress-track {
+  position: relative;
+}
+
+.journey-progress-fill,
+.journey-progress-track {
+  height: 2px;
+}
+
+.journey-progress-track {
+  width: 240px;
+  border-radius: 9999px;
+  background: #e9e4de;
+  overflow: hidden;
+}
+
+.journey-progress-fill {
+  position: relative;
+  border-radius: 9999px;
+  background: #4b2e83;
+  transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ------------------------------------------------------------------ */
+/*  Steps grid + connectors                                            */
+/* ------------------------------------------------------------------ */
+
+.journey-steps-wrap {
+  position: relative;
+}
+
+.journey-connector {
+  pointer-events: none;
+  position: absolute;
+  z-index: 0;
+}
+
+.journey-connector-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.journey-connector--h {
+  display: none;
+  left: 12.5%;
+  right: 12.5%;
+  top: 66px;
+  height: 40px;
+}
+
+.journey-connector--v {
+  left: 66px;
+  top: 66px;
+  bottom: 66px;
+  width: 40px;
+}
+
+@media (min-width: 768px) {
+  .journey-connector--h {
+    display: block;
+  }
+  .journey-connector--v {
+    display: none;
+  }
+}
+
+.journey-grid {
+  position: relative;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 56px;
+}
+
+@media (min-width: 768px) {
+  .journey-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 32px;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Step card                                                          */
+/* ------------------------------------------------------------------ */
+
+.journey-step {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 24px;
+  outline: none;
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  cursor: pointer;
+}
+
+.journey-step.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (min-width: 768px) {
+  .journey-step {
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+}
+
+.journey-step-inner {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 24px;
+  width: 100%;
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@media (min-width: 768px) {
+  .journey-step-inner {
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+}
+
+.journey-icon-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.journey-icon-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  filter: blur(18px);
+  opacity: 0;
+  transform: scale(1.35);
+  background: rgba(75, 46, 131, 0.18);
+  transition: opacity 0.3s ease-in-out;
+}
+
+.journey-icon-glow.is-active {
+  opacity: 1;
+}
+
+.journey-icon-float {
+  position: relative;
+}
+
+.journey-badge {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  font-weight: 700;
+  width: 32px;
+  height: 32px;
+  top: -6px;
+  left: -6px;
+  border: 3px solid #f7f3f0;
+  font-size: 12px;
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.3s ease,
+    color 0.3s ease;
+}
+
+.journey-icon-circle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: #ffffff;
+  width: 132px;
+  height: 132px;
+  border-width: 2px;
+  border-style: dashed;
+  border-color: #d8d0c8;
+  box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+  transform: scale(1) translateY(0);
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease,
+    border-color 0.3s ease, background 0.3s ease, border-style 0.3s ease;
+}
+
+.journey-icon-circle.is-active {
+  border-style: solid;
+  border-color: #4b2e83;
+  box-shadow: 0 20px 40px rgba(75, 46, 131, 0.15);
+  transform: scale(1.12) translateY(-8px);
+}
+
+.journey-icon {
+  pointer-events: none;
+  color: #4b2e83;
+  opacity: 1;
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.3s ease,
+    color 0.3s ease;
+}
+
+.journey-copy {
+  flex: 1 1 0%;
+  padding-top: 4px;
+}
+
+@media (min-width: 768px) {
+  .journey-copy {
+    text-align: center;
+    margin-top: 24px;
+    padding-top: 0;
+  }
+}
+
+.journey-step-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.25;
+  transition: color 0.3s ease;
+}
+
+.journey-step-desc {
+  margin: 12px auto 0;
+  max-width: 220px;
+  font-size: 14px;
+  line-height: 1.65;
+  color: #7a7a7a;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Footer rule                                                        */
+/* ------------------------------------------------------------------ */
+
+.journey-footer-rule {
+  margin-top: 64px;
+  margin-left: auto;
+  margin-right: auto;
+  height: 1px;
+  width: 120px;
+  opacity: 0.6;
+  background: linear-gradient(to right, transparent, #d8d0c8, transparent);
+}

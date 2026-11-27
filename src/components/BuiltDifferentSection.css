@@ -1,0 +1,94 @@
+.built-different-section {
+
+  height: 2000vh;
+  background: #0a0a0a;
+  position: relative;
+  font-family: "Poppins", sans-serif;
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.built-different-sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  /* Ultra-smooth rendering for continuous animation */
+  transform: translateZ(0);
+  will-change: contents;
+  backface-visibility: hidden;
+  contain: layout style paint;
+  /* Ensure smooth 60fps rendering */
+  -webkit-transform: translateZ(0);
+  -webkit-backface-visibility: hidden;
+}
+
+.scene-text {
+  position: absolute;
+  z-index: 2;
+  font-size: 85px;
+  font-weight: 900;
+  color: #000000;
+  text-align: center;
+  letter-spacing: -0.02em;
+  padding: 0 40px;
+  white-space: nowrap;
+  /* Ultra-smooth rendering for liquid animation */
+  transform: translateZ(0);
+  -webkit-font-smoothing: antialiased;
+  /* Prevent text layout shifts */
+  contain: layout style paint;
+  backface-visibility: hidden;
+}
+
+.word {
+  display: inline-block;
+  white-space: nowrap;
+  /* Prevent word layout shifts and enable GPU acceleration */
+  transform: translateZ(0);
+  will-change: contents;
+  backface-visibility: hidden;
+}
+
+.letter {
+  display: inline-block;
+  will-change: transform, opacity, filter;
+  transform-origin: 50% 100%;
+  /* GPU acceleration for ultra-smooth animation */
+  backface-visibility: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* Additional smoothing for ultra-fluid motion */
+  perspective: 1000px;
+  transform: translateZ(0);
+}
+
+@media (max-width: 768px) {
+  .scene-text {
+    font-size: clamp(28px, 9vw, 60px);
+    white-space: normal;
+  }
+
+  .word {
+    white-space: nowrap;
+  }
+}
+
+
+.zoom-image {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  will-change: transform;
+  backface-visibility: hidden;
+  transform: translateZ(0);
+}

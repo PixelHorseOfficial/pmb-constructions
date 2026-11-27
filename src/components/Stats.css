@@ -1,0 +1,333 @@
+/* =====================================================================
+   Stats section
+   Theme via CSS custom properties on .stats-section (override per page,
+   e.g. <Stats className="stats-section--dark" /> and redefine below).
+   ===================================================================== */
+
+.stats-section {
+  /* --- theme tokens --- */
+  --stats-bg: #ffffff;
+  --stats-overlay: rgba(255, 255, 255, 0.85);
+  --stats-card-bg: #ffffff;
+  --stats-card-border: rgba(0, 0, 0, 0.16);
+  --stats-face-front-bg: rgba(248, 248, 248, 0.61);
+  --stats-face-front-border: rgba(0, 0, 0, 0.09);
+  --stats-face-back-bg: #111111;
+  --stats-face-back-border: rgba(255, 255, 255, 0.16);
+  --stats-text: #111111;
+  --stats-text-muted: rgba(0, 0, 0, 0.55);
+  --stats-marquee-color: #000000;
+  --stats-marquee-opacity: 0.15;
+  --stats-radius-card: 20px;
+  --stats-radius-face: 14px;
+  --stats-font: "Fraunces", serif;
+
+  position: relative;
+  overflow: hidden;
+  background: var(--stats-bg);
+  width: 100%;
+  min-height: 50vh;
+  display: flex;
+  align-items: center;
+    font-family: "Poppins", sans-serif;
+}
+
+/* Background layers */
+.stats-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.stats-bg-base {
+  position: absolute;
+  inset: 0;
+  background: var(--stats-bg);
+}
+
+.stats-bg-image {
+  position: absolute;
+  inset: 0;
+  opacity: 0.1;
+  background-size: cover;
+  background-position: center;
+}
+
+.stats-bg-overlay {
+  position: absolute;
+  inset: 0;
+  background: var(--stats-overlay);
+  backdrop-filter: blur(0.5px);
+}
+
+/* Container */
+.stats-container {
+  position: relative;
+  z-index: 1;
+  max-width: 1720px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+/* Intro (eyebrow + heading) */
+.stats-intro {
+  margin-bottom: 1.25rem;
+}
+
+.stats-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.stats-eyebrow-line {
+  height: 1px;
+  width: 2rem;
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.stats-eyebrow-text {
+  font-size: 0.6875rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--stats-text-muted);
+}
+
+.stats-heading {
+  font-size: clamp(1.25rem, 4vh, 2rem);
+  font-weight: 300;
+  line-height: 1.15;
+  color: var(--stats-text);
+  margin: 0;
+}
+
+/* Card */
+.stats-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--stats-radius-card);
+  border: 1px solid var(--stats-card-border);
+  background: var(--stats-card-bg);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 12px 32px rgba(0, 0, 0, 0.05);
+  backdrop-filter: blur(6px);
+  padding: 60px;
+}
+
+/* Marquee background text */
+.stats-marquee {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  opacity: var(--stats-marquee-opacity);
+}
+
+.stats-marquee-track {
+  white-space: nowrap;
+  font-size: clamp(3rem, 12vh, 6rem);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  color: var(--stats-marquee-color);
+  animation: stats-marquee 40s linear infinite;
+}
+
+@keyframes stats-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+/* Grid */
+.stats-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.25rem 0;
+  padding: 0 1.5rem;
+}
+
+@media (min-width: 1024px) {
+  .stats-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0 1.75rem;
+    padding: 0 1.75rem;
+  }
+}
+
+/* Flip card */
+.stats-flip-card {
+  position: relative;
+  height: clamp(7.5rem, 22vh, 10rem);
+  perspective: 1200px;
+  cursor: pointer;
+}
+
+.stats-flip-card--static {
+  cursor: default;
+}
+
+.stats-flip-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.7s cubic-bezier(0.4, 0.2, 0.2, 1);
+  transform-style: preserve-3d;
+}
+
+.stats-flip-card:not(.stats-flip-card--static):hover .stats-flip-inner {
+  transform: rotateY(180deg);
+}
+
+.stats-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  padding: 0 1.25rem;
+}
+
+/* Front face — light, sits on the white card */
+.stats-face-front {
+  text-align: center;
+  border-radius: var(--stats-radius-face);
+  background: var(--stats-face-front-bg);
+  border: 1px solid var(--stats-face-front-border);
+}
+
+/* Back face — kept dark so the flip still reads as a real reveal */
+.stats-face-back {
+  transform: rotateY(180deg);
+  border-radius: var(--stats-radius-face);
+  background: var(--stats-face-back-bg);
+  border: 1px solid var(--stats-face-back-border);
+  text-align: center;
+}
+
+.stats-icon-wrap-back {
+  margin-bottom: 0.5rem;
+  opacity: 1;
+  transform: scale(0.5);
+  color: #ffffff;
+}
+
+.stats-face-back .stats-icon {
+  color: #ffffff;
+}
+
+.stats-back-text {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.78);
+  font-weight: 600;
+}
+
+.stats-back-label {
+  margin-top: 0.6rem;
+  font-size: 0.5625rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.45);
+  font-weight: 600;
+}
+
+/* Icon */
+.stats-icon-wrap {
+  margin-bottom: 0.5rem;
+  transform: scale(0.6);
+  transition: transform 0.5s ease, opacity 0.5s ease;
+}
+
+.stats-flip-card:hover .stats-icon-wrap {
+  transform: scale(1);
+}
+
+.stats-icon {
+  color: var(--stats-text);
+}
+
+/* Number */
+.stats-number {
+  font-size: clamp(2.25rem, 5vw, 60px);
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  color: var(--stats-text);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.stats-suffix {
+  color: var(--stats-text-muted);
+  font-size: 0.6em;
+  vertical-align: super;
+  margin-left: 0.125rem;
+  font-weight: 200;
+}
+
+/* Label */
+.stats-label-wrap {
+  margin-top: 0.6rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.stats-label {
+  font-size: 15px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(0, 0, 0, 0.75);
+  font-weight: 500;
+}
+
+.stats-underline {
+  position: relative;
+  height: 1px;
+  width: 2.5rem;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.1);
+}
+
+.stats-underline-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--stats-text);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.5s ease;
+}
+
+.stats-flip-card:hover .stats-underline-fill {
+  transform: scaleX(1);
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .stats-marquee-track {
+    animation: none;
+  }
+  .stats-flip-inner,
+  .stats-icon-wrap,
+  .stats-underline-fill {
+    transition: none;
+  }
+}
+
+/* Small screens: tighten card padding */
+@media (max-width: 640px) {
+  .stats-card {
+    padding: 32px 16px;
+  }
+}

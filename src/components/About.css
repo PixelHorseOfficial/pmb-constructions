@@ -1,0 +1,211 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap');
+
+.about-work-section {
+  --ink: #14181c;
+  --ink-soft: #6b6f74;
+  --paper: #faf8f4;
+  --accent: #000000;
+  --accent-strong: #000000;
+  --accent-warm: #01aced;
+  --line: #e4e0d6;
+  --nav-offset: 130px; /* clears the fixed navbar (18px top + its own height + breathing room) */
+
+  width: 80%;
+  margin: 0 auto;
+  display: flex;
+  gap: 80px;
+  padding: 140px 60px;
+  background: #ffff;
+  align-items: flex-start;
+    font-family: "Poppins", sans-serif;
+}
+
+
+.about-left {
+  position: sticky;
+  top: var(--nav-offset);
+  height: calc(100vh - var(--nav-offset));
+  width: 40%;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 24px;
+  padding-right: 56px;
+}
+
+.about-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent-warm);
+}
+
+.about-eyebrow::before {
+  content: "";
+  width: 28px;
+  height: 1px;
+  background: var(--accent-warm);
+}
+
+.about-heading {
+  font-family: 'Fraunces', serif;
+  font-size: 40px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  max-width: 14ch;
+}
+
+/* Stat box — "45+ Years of Expertise" */
+.about-stat-box {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  padding-top: 20px;
+  border-top: 1px solid #4747476c;
+  width: fit-content;
+}
+
+.about-stat-number {
+  font-family: 'Fraunces', serif;
+  font-size: 46px;
+  font-weight: 500;
+  color: var(--accent);
+  line-height: 1;
+}
+
+.about-stat-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  max-width: 84px;
+  line-height: 1.5;
+}
+
+.about-text {
+  font-size: 15px;
+  line-height: 1.85;
+  max-width: 46ch;
+}
+
+
+.reveal-word {
+  display: inline;
+}
+
+.about-btn {
+  align-self: flex-start;
+  margin-top: 8px;
+  padding: 16px 34px;
+  border-radius:10px;
+  background: #01aced;
+  color: #000000;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  text-decoration: none;
+  transition: background .3s ease, transform .3s ease;
+}
+
+.about-right {
+  flex: 1;
+  position: relative;
+}
+
+.work-card {
+  position: sticky;
+  top: var(--nav-offset);
+  width: 85%;
+ 
+  height: 500px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #111;
+  box-shadow: 0 40px 90px rgba(20, 24, 28, 0.28);
+}
+
+.work-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0) 38%);
+  pointer-events: none;
+}
+
+.work-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.work-card-view {
+  position: absolute;
+  left: 32px;
+  bottom: 34px;
+  z-index: 2;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  padding-bottom: 5px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.55);
+}
+
+.work-card-credit {
+  position: absolute;
+  right: 32px;
+  bottom: 32px;
+  z-index: 2;
+  text-align: right;
+  color: #fff;
+  font-family: 'Fraunces', serif;
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.work-card-credit span {
+  display: block;
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.72);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-top: 3px;
+}
+
+@media (max-width: 900px) {
+  .about-work-section {
+    flex-direction: column;
+    padding: 80px 24px;
+    gap: 48px;
+    width: 100%;
+  }
+
+  .about-left {
+    position: relative;
+    height: auto;
+    width: 100%;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 40px;
+  }
+
+  .about-heading {
+    max-width: none;
+  }
+
+  .work-card {
+    height: 70vh;
+  }
+}

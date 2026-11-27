@@ -1,0 +1,206 @@
+/* ==========================================================================
+   Brands — Trusted Partners marquee (Spotlight Focus)
+   Palette: #4B2A7B (primary purple), white background, soft purple blobs
+   ========================================================================== */
+
+.brands-section {
+  position: relative;
+  width: 100%;
+   background:#ffffff;
+  padding: 64px 0;
+  overflow: hidden;
+   font-family: "Poppins", sans-serif;
+}
+
+@media (min-width: 768px) {
+  .brands-section {
+    padding: 96px 0;
+  }
+}
+
+/* Ambient glow blobs behind the marquee */
+.brands-bg {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+}
+
+.brands-blob-outer {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 640px;
+  height: 640px;
+  border-radius: 999px;
+  /* background: rgba(75, 42, 123, 0.08); */
+  filter: blur(80px);
+  transform: translate(-50%, -50%);
+}
+
+.brands-blob-inner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 420px;
+  height: 420px;
+  border-radius: 999px;
+  /* background: linear-gradient(
+    to bottom right,
+    rgba(75, 42, 123, 0.15),
+    rgba(139, 92, 246, 0.1)
+  ); */
+  filter: blur(40px);
+  transform: translate(-50%, -50%);
+}
+
+.brands-content {
+  position: relative;
+  margin: 0 auto;
+  max-width: 1280px;
+  padding: 0 24px;
+}
+
+/* Header */
+.brands-header {
+  text-align: center;
+  margin-bottom: 48px;
+}
+
+.brands-title {
+  font-size: 28px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  color: #4b2a7b;
+  margin: 0;
+}
+
+@media (min-width: 768px) {
+  .brands-title {
+    font-size: 42px;
+  }
+}
+
+.brands-subtitle {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: rgba(0, 0, 0, 0.5);
+}
+
+/* Track wrapper */
+.brands-track-wrap {
+  position: relative;
+  overflow: hidden;
+  padding: 48px 0;
+}
+
+.brands-center-line {
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    rgba(75, 42, 123, 0.1),
+    transparent
+  );
+}
+
+.brands-fade {
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 160px;
+  z-index: 10;
+}
+
+.brands-fade-left {
+  left: 0;
+  background: linear-gradient(
+    to right,
+    #ffffff,
+    rgba(255, 255, 255, 0.9),
+    transparent
+  );
+}
+
+.brands-fade-right {
+  right: 0;
+  background: linear-gradient(
+    to left,
+    #ffffff,
+    rgba(255, 255, 255, 0.9),
+    transparent
+  );
+}
+
+/* Track + items */
+.brands-track {
+  display: flex;
+  width: max-content;
+  gap: 20px;
+  will-change: transform;
+}
+
+.brands-item {
+  flex-shrink: 0;
+  will-change: transform;
+  transition: transform 0.5s ease, opacity 0.5s ease, filter 0.5s ease,
+    box-shadow 0.5s ease;
+}
+
+.brands-card {
+  width: 100%;
+  height: 100%;
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid rgba(0, 0, 0, 0.07);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 20px;
+  transition: all 0.5s ease;
+}
+
+.brands-card.is-focused {
+  border-color: rgba(75, 42, 123, 0.3);
+  box-shadow: 0 20px 40px -12px rgba(75, 42, 123, 0.35);
+}
+
+/* Logo image */
+.brands-logo-img {
+  max-width: 100%;
+  max-height: 60px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  transition: filter 0.5s ease;
+  user-select: none;
+}
+
+.brands-grayscale {
+  filter: grayscale(0.8) opacity(0.85);
+}
+
+/* Status line */
+.brands-status {
+  margin-top: 16px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  font-size: 11px;
+  color: rgba(0, 0, 0, 0.4);
+}
+
+.brands-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #4b2a7b;
+  box-shadow: 0 0 0 4px rgba(75, 42, 123, 0.15);
+}
